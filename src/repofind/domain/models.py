@@ -83,6 +83,13 @@ class SearchPage(Generic[Item]):
     items: Tuple[Item, ...]
     total_count: int
     incomplete: bool = False
+    # How many items GitHub sent, before malformed ones were dropped.
+    # None means nothing was dropped, so it equals len(items).
+    received: Optional[int] = None
+
+    @property
+    def received_count(self) -> int:
+        return len(self.items) if self.received is None else self.received
 
 
 @dataclass(frozen=True)

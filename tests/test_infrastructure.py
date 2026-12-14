@@ -150,6 +150,7 @@ def test_gateway_maps_repositories_and_skips_malformed():
     page = GitHubSearchGateway(client).search_page(SearchQuery("x"), 1, 10)
     assert [r.full_name for r in page.items] == ["owner/repo1"]
     assert page.items[0].stars == 1 and page.total_count == 4
+    assert page.received_count == 4
 
 
 def test_gateway_maps_code_matches():

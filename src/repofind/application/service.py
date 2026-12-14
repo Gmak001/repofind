@@ -24,7 +24,9 @@ class SearchService:
             incomplete = incomplete or result.incomplete
             items.extend(result.items)
 
-            if len(result.items) < per_page or page * per_page >= self._gateway.max_results:
+            # Count what GitHub sent, not what survived filtering: a page with a
+            # malformed item dropped is still a full page and more may follow.
+            if result.received_count < per_page or page * per_page >= self._gateway.max_results:
                 break
             page += 1
 

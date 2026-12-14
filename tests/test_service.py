@@ -32,6 +32,21 @@ def test_stops_on_short_page():
     assert len(gateway.calls) == 1
 
 
+class DroppingGateway(FakeGateway):
+    """Like FakeGateway, but drops one malformed item from every page."""
+
+    def search_page(self, query, page, per_page):
+        full = super().search_page(query, page, per_page)
+        return SearchPage(full.items[1:], full.total_count, received=len(full.items))
+
+
+def test_dropped_items_do_not_stop_paging():
+    gateway = DroppingGateway(total=500)
+    result = SearchService(gateway).search(SearchQuery("x", limit=250))
+    assert len(result.items) == 250
+    assert [page for page, _ in gateway.calls] == [1, 2, 3]
+
+
 def test_small_limit_uses_small_page():
     gateway = FakeGateway(total=500)
     SearchService(gateway).search(SearchQuery("x", limit=5))

@@ -50,6 +50,7 @@ class GitHubSearchGateway:
             items=items,
             total_count=_int(data.get("total_count")) or 0,
             incomplete=bool(data.get("incomplete_results", False)),
+            received=len(raw_items),
         )
 
 
